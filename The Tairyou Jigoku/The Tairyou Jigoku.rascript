@@ -669,6 +669,14 @@ MAP_ID_TOWN_2 = 0x10
 MAP_ID_TOWN_3 = 0x11
 MAP_ID_TOWN_4 = 0x12
 
+CLOTHES_DEFAULT = 0x00
+CLOTHES_MAID_BLACK = 0x01
+CLOTHES_MAID_RED = 0x02
+CLOTHES_MAID_PINK = 0x03
+CLOTHES_BUNNY_BLACK = 0x04
+CLOTHES_BUNNY_RED = 0x05
+CLOTHES_BUNNY_PINK = 0x06
+
 ITEM_UNEQ = 0xFFFFFFFF
 ITEM_BAT = 0x01
 ITEM_STICK = 0x02
@@ -752,7 +760,17 @@ function UsedUpInventoryItemOnThisFrame(idAddress) {
     return prev(dword(idAddress)) != ITEM_UNEQ && dword(idAddress) == ITEM_UNEQ
 }
 
-function UsedUpWeaponOnThisFrame() => GameStateFlag() != GAME_STATE_PAUSE_MENU && GameStateFlag() != GAME_STATE_QUICK_MENU && prev(EquipedInventorySlot()) != ITEM_UNEQ && EquipedInventorySlot() == ITEM_UNEQ
+function UsedUpWeaponOnThisFrame(checkInGameState) {
+    result = true
+    if (checkInGameState) {
+        result = GameStateFlag() != GAME_STATE_PAUSE_MENU && GameStateFlag() != GAME_STATE_QUICK_MENU
+    }
+    return result && prev(EquipedInventorySlot()) != ITEM_UNEQ && EquipedInventorySlot() == ITEM_UNEQ
+}
+
+function UsedUpWeaponOfTypeOnThisFrame(itemId, checkInGameState) => UsedUpWeaponOnThisFrame(checkInGameState) && prev(dword(InventoryItemIdAddress(EquipedInventorySlot()))) == itemId
+
+function EquippedItemIs(itemId) => dword(InventoryItemIdAddress(EquipedInventorySlot())) == itemId
 
 function EquippedItemDecreaseUsesOnThisFrame() => EquipedInventorySlot() != ITEM_UNEQ && prev(dword(InventoryItemAttrAddress(EquipedInventorySlot()))) > dword(InventoryItemAttrAddress(EquipedInventorySlot()))
 
@@ -792,7 +810,7 @@ achievement(
     title = "Mothra Annihilation", points = 25,
     description = "Defeat the boss in the forest on hard mode without using any weapons or healing items",
     trigger = InGame() && DifficultySetting() == DIFFICULTY_HARD && never(MapIdentifier() != MAP_ID_FOREST_5)
-              && never(UsedUpWeaponOnThisFrame()) && never(EquippedItemDecreaseUsesOnThisFrame())
+              && never(UsedUpWeaponOnThisFrame(true)) && never(EquippedItemDecreaseUsesOnThisFrame())
               && (once(prev(MapIdentifier()) == MAP_ID_FOREST_4 && MapIdentifier() != MAP_ID_FOREST_5) || once(RetryAfterGameOver()))
               && trigger_when(prev(DefeatedForestBossFlag()) == 0 && DefeatedForestBossFlag() == 1),
     type = "missable"
@@ -864,7 +882,7 @@ achievement(
 
 achievement(
     id = 596420, badge = "681563",
-    title = "The Underwhelming Hell", points = 10,
+    title = "The Underwhelming Hell", points = 25,
     description = "Complete the game with the GOOD ending on any difficulty",
     trigger = GetEnding(ENDING_FLAG_GOOD),
     type = "win_condition"
@@ -924,6 +942,14 @@ achievement(
     title = "Town Explorer", points = 5,
     description = "Collect all items hidden in the town",
     trigger = InGame() && prev(TownItemsCollected()) == 10 && measured(TownItemsCollected() == 11, when=InTown(), format="raw")
+)
+
+achievement(
+    id = 602664, badge = "683649",
+    title = "Cleaning House", points = 25,
+    description = "Hit an enemy with a broom while wearing a maid outfit",
+    trigger = InGame() && ((EquippedItemIs(ITEM_BROOMSTICK) && EquippedItemDecreaseUsesOnThisFrame()) || UsedUpWeaponOfTypeOnThisFrame(ITEM_BROOMSTICK, false)) &&
+              (ClothesType() == CLOTHES_MAID_BLACK || ClothesType() == CLOTHES_MAID_RED || ClothesType() == CLOTHES_MAID_PINK)
 )
 
 achievement(
