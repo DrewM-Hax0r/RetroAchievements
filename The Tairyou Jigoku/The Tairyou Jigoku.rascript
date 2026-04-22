@@ -465,7 +465,7 @@ function FearMeter() => word(0x18968BA)
 // $18968C0: [32-bit] Play Time (Total)
 //           The number of seconds of total play time the current save file has been played for.
 //           Includes time across multiple playthroughs (NG+)
-function PlayTimeTotal() => dword(0x18968C0)
+function PlayTimeTotalSeconds() => dword(0x18968C0)
 
 // $18968C4: [32-bit] Play Time (Playthrough)
 //           The number of seconds of play time the current playthrough of the current save file has been played for.
@@ -703,7 +703,11 @@ function InGame() => GameStateFlag() == GAME_STATE_MAIN_IN_GAME && LoadingTarget
 
 function RetryAfterGameOver() => prev(GameStateFlag()) == GAME_STATE_GAME_OVER && GameStateFlag() == GAME_STATE_MAIN_IN_GAME
 
-function GetEnding(endingFlag) => InGame() && prev(LoadingTargetFlag()) == LOADING_TARGET_FLAG_PRE_ENDING && LoadingTargetFlag() == LOADING_TARGET_FLAG_ENDING && EndingFlag() == endingFlag
+function GetAnyEnding() => InGame() && prev(LoadingTargetFlag()) == LOADING_TARGET_FLAG_PRE_ENDING && LoadingTargetFlag() == LOADING_TARGET_FLAG_ENDING
+
+function GetEnding(endingFlag) => GetAnyEnding() && EndingFlag() == endingFlag
+
+function GetAnyEndingOnDifficulty(difficultyFlag) => GetAnyEnding() && DifficultySetting() == difficultyFlag
 
 function InSchool() => MapIdentifier() == MAP_ID_SCHOOL_1 || MapIdentifier() == MAP_ID_SCHOOL_2 || MapIdentifier() == MAP_ID_SCHOOL_3
     || MapIdentifier() == MAP_ID_SCHOOL_4
@@ -804,16 +808,6 @@ achievement(
     description = "Defeat the boss in the forest",
     trigger = InGame() && MapIdentifier() == MAP_ID_FOREST_5 && prev(DefeatedForestBossFlag()) == 0 && DefeatedForestBossFlag() == 1,
     type = "progression"
-)
-
-achievement(
-    title = "Mothra Annihilation", points = 25,
-    description = "Defeat the boss in the forest on hard mode without using any weapons or healing items",
-    trigger = InGame() && DifficultySetting() == DIFFICULTY_HARD && never(MapIdentifier() != MAP_ID_FOREST_5)
-              && never(UsedUpWeaponOnThisFrame(true)) && never(EquippedItemDecreaseUsesOnThisFrame())
-              && (once(prev(MapIdentifier()) == MAP_ID_FOREST_4 && MapIdentifier() != MAP_ID_FOREST_5) || once(RetryAfterGameOver()))
-              && trigger_when(prev(DefeatedForestBossFlag()) == 0 && DefeatedForestBossFlag() == 1),
-    type = "missable"
 )
 
 achievement(
@@ -927,7 +921,8 @@ achievement(
     id = 593193, badge = "672472",
     title = "Sewer Explorer", points = 5,
     description = "Collect all items hidden in the sewer",
-    trigger = InGame() && prev(SewerItemsCollected()) == 4 && measured(SewerItemsCollected() == 5, when=InSewer(), format="raw")
+    trigger = InGame() && prev(SewerItemsCollected()) == 4 && measured(SewerItemsCollected() == 5, when=InSewer(), format="raw"),
+    type = "missable"
 )
 
 achievement(
@@ -957,6 +952,51 @@ achievement(
     title = "Notice Me Senpai", points = 1,
     description = "Find senpai's classroom seat in the school",
     trigger = InGame() && MapIdentifier() == MAP_ID_SCHOOL_2 && prev(CutsceneFlag_SenpaiSeat()) == 0 && CutsceneFlag_SenpaiSeat() == 1
+)
+
+
+// -------------------------
+// ----- Leaderboards ------
+// -------------------------
+
+function NotOnNewGamePlus() => PlayTimePlaythroughSeconds() == PlayTimeTotalSeconds()
+
+function SpeedrunCompletedOnDifficulty(difficultyFlag) => GetAnyEndingOnDifficulty(difficultyFlag) && NotOnNewGamePlus()
+
+leaderboard(
+    id=161729,
+    title="Speedrun - Easy",
+    description="Complete the game with the lowest in-game time on easy difficulty. The run must be completed on a fresh save file (no NG+ allowed).",
+    start=SpeedrunCompletedOnDifficulty(DIFFICULTY_EASY),
+    cancel=DifficultySetting() != DIFFICULTY_EASY,
+    submit=SpeedrunCompletedOnDifficulty(DIFFICULTY_EASY),
+    value=PlayTimePlaythroughSeconds(),
+    format="SECS",
+    lower_is_better=true
+)
+
+leaderboard(
+    id=161730,
+    title="Speedrun - Normal",
+    description="Complete the game with the lowest in-game time on normal difficulty. The run must be completed on a fresh save file (no NG+ allowed).",
+    start=SpeedrunCompletedOnDifficulty(DIFFICULTY_NORMAL),
+    cancel=DifficultySetting() != DIFFICULTY_NORMAL,
+    submit=SpeedrunCompletedOnDifficulty(DIFFICULTY_NORMAL),
+    value=PlayTimePlaythroughSeconds(),
+    format="SECS",
+    lower_is_better=true
+)
+
+leaderboard(
+    id=161731,
+    title="Speedrun - Hard",
+    description="Complete the game with the lowest in-game time on hard difficulty. The run must be completed on a fresh save file (no NG+ allowed).",
+    start=SpeedrunCompletedOnDifficulty(DIFFICULTY_HARD),
+    cancel=DifficultySetting() != DIFFICULTY_HARD,
+    submit=SpeedrunCompletedOnDifficulty(DIFFICULTY_HARD),
+    value=PlayTimePlaythroughSeconds(),
+    format="SECS",
+    lower_is_better=true
 )
 
 
