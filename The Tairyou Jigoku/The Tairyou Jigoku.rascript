@@ -65,12 +65,13 @@ function ItemCollectionFlag_Sewer2_1() => bit1(0x1896754)
 function ItemCollectionFlags_3() => byte(0x1896758)
 
 // $189675C: [8-bit] Item Collection Flags
-//           !!! There is a bug where collecting some items in the game can unset some of these flags. In particular, this makes the golf club get unset and respawn frequently. Also, it seems the flag for the golf club is also shared with the third rabbit drop.
-//           
-//           BIT0 = After picking up items dropped by the rabbit for the first time in Sewer-3.
+//           !!! There is a bug where collecting some items in the game can unset some of these flags. In particular, this makes the golf club get unset and respawn frequently. Also, if the bat is not the first thing you pick up in Sewer-3, the flag for it will be set at the time you pick up anything else.
+//
+//           BIT0 = After picking up items dropped by the rabbit in Sewer-3 or the bat in Sewer-4.
 //           BIT1 = After picking up the golf club in Sewer-4.
-//           BIT2 = After picking up items dropped by the rabbit for the second time in Sewer-3.
-function ItemCollectionFlag_Sewer4_1() => bit1(0x189675C)
+//           BIT2 = After picking up items dropped by the rabbit in Sewer-3 or Sewer 4.
+function ItemCollectionFlag_Sewer4_1() => bit0(0x189675C)
+function ItemCollectionFlag_Sewer4_2() => bit1(0x189675C)
 
 // $1896764: [8-bit] Item Collection Flags
 //           
@@ -738,7 +739,7 @@ function ForestItemsCollected() => ItemCollectionFlag_Forest1_1() + ItemCollecti
     + ItemCollectionFlag_Forest4_1() + ItemCollectionFlag_Forest4_2() + ItemCollectionFlag_Forest4_3()
     
 function SewerItemsCollected() => ItemCollectionFlag_Sewer1_1() + ItemCollectionFlag_Sewer1_2() + ItemCollectionFlag_Sewer1_3()
-    + ItemCollectionFlag_Sewer2_1() + ItemCollectionFlag_Sewer4_1()
+    + ItemCollectionFlag_Sewer2_1() + ItemCollectionFlag_Sewer4_1() + ItemCollectionFlag_Sewer4_2()
     
 function CastleItemsCollected() => ItemCollectionFlag_Castle1_1() + ItemCollectionFlag_Castle1_2() + ItemCollectionFlag_Castle1_3()
     + ItemCollectionFlag_Castle1_4() + ItemCollectionFlag_Castle2_1() + ItemCollectionFlag_Castle2_2() + ItemCollectionFlag_Castle2_3()
@@ -921,7 +922,7 @@ achievement(
     id = 593193, badge = "672472",
     title = "Sewer Explorer", points = 5,
     description = "Collect all items hidden in the sewer",
-    trigger = InGame() && prev(SewerItemsCollected()) == 4 && measured(SewerItemsCollected() == 5, when=InSewer(), format="raw"),
+    trigger = InGame() && prev(SewerItemsCollected()) == 4 && measured(SewerItemsCollected() == 6, when=InSewer(), format="raw"),
     type = "missable"
 )
 
