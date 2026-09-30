@@ -922,7 +922,7 @@ achievement(
     id = 593193, badge = "672472",
     title = "Sewer Explorer", points = 5,
     description = "Collect all items hidden in the sewer",
-    trigger = InGame() && prev(SewerItemsCollected()) == 4 && measured(SewerItemsCollected() == 6, when=InSewer(), format="raw"),
+    trigger = InGame() && prev(SewerItemsCollected()) > 4 && measured(SewerItemsCollected() == 6, when=InSewer(), format="raw"),
     type = "missable"
 )
 
